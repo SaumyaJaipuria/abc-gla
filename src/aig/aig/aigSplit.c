@@ -245,6 +245,80 @@ Vec_Ptr_t * Aig_ManVecRandSubset( Vec_Ptr_t * vVec, int nVars )
     return vRes;
 }
 
+// SAUMYA: Function to select a subset of inputs with the maximum fanout count
+/**Function*************************************************************
+
+  Synopsis    [Selects a subset of inputs with the maximum fanout count.]
+
+  Description [Deterministically picks a subset from the support, same subset is picked on different executions on the same AIG]
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+static int Aig_ObjCompareByRefs( const void * pp1, const void * pp2 )
+{
+    Aig_Obj_t * p1 = *(Aig_Obj_t **)pp1;
+    Aig_Obj_t * p2 = *(Aig_Obj_t **)pp2;
+    if (p1->nRefs > p2->nRefs) return -1; // Sort in descending order of fanout count (pp1 comes before pp2 if it has more fanouts)
+    if (p1->nRefs < p2->nRefs) return 1;  // Sort in descending order of fanout count (pp1 comes after pp2 if it has fewer fanouts)
+    return 0;
+}
+
+
+Vec_Ptr_t * Aig_ManVecMaxFanoutSubset( Aig_Man_t * p, Vec_Ptr_t * vVec, int nVars )
+{
+    Vec_Ptr_t * vPi;    // To store the true PIs
+    Vec_Ptr_t * vRes;   // To store the selected subset of inputs
+    Aig_Obj_t * pObj;
+    int i, nPis = 0;
+    
+    // Create a vector to store the true PIs
+    vPi = Vec_PtrAlloc( Vec_PtrSize(vVec) );
+    Vec_PtrForEachEntry( Aig_Obj_t *, vVec, pObj, i )
+    {
+        if ( Saig_ObjIsPi( p, pObj ) )
+        {
+            Vec_PtrPush( vPi, pObj );
+            printf("True PI Obj ID = %d, Fanout Count = %d\n", pObj->Id, pObj->nRefs);
+            nPis++;
+        }
+    }
+
+    // If the number of true PIs is less than nVars, then we consider CIs as well
+    if ( nPis < nVars )
+    {
+        vPi = Vec_PtrDup(vVec); // Duplicate the original vector to include all CIs
+        printf("Number of true PIs is less than nVars. Considering all CIs.\n");
+    }
+
+    // Sort the true PIs based on their fanout count in descending order
+    Vec_PtrSort( vPi, Aig_ObjCompareByRefs );
+    printf("Sorted true PIs:\n");
+    for (int i = 0; i < Vec_PtrSize(vPi); i++)
+    {
+        Aig_Obj_t * pSuppObj = (Aig_Obj_t *)Vec_PtrEntry(vPi, i);
+        printf("Obj ID = %d, Fanout Count = %d\n", pSuppObj->Id, pSuppObj->nRefs);
+    }
+
+    vRes = Vec_PtrDup(vPi);
+    while ( Vec_PtrSize(vRes) > nVars )
+    {
+        Vec_PtrPop( vRes );
+    }
+
+
+    // To print the vRes set
+    printf("Deterministically selected high fanout subset of inputs:\n");
+    for (int i = 0; i < Vec_PtrSize(vRes); i++)
+    {
+        Aig_Obj_t * pSuppObj = (Aig_Obj_t *)Vec_PtrEntry(vRes, i);
+        printf("Obj ID = %d\n", pSuppObj->Id);
+    }
+    return vRes;
+}
+
 /**Function*************************************************************
 
   Synopsis    []
@@ -290,7 +364,9 @@ Aig_Man_t * Aig_ManSplit( Aig_Man_t * p, int nVars, int fVerbose )
     dd    = Aig_ManBuildPoBdd( p, &bFunc ); // bFunc is referenced
     if ( fVerbose )
         printf( "Support =%5d.  BDD size =%6d.  ", Vec_PtrSize(vSupp), Cudd_DagSize(bFunc) );
-    vSubs = Aig_ManVecRandSubset( vSupp, nVars );
+    //vSubs = Aig_ManVecRandSubset( vSupp, nVars );
+    // SAUMYA: Select the top nVars inputs with the maximum fanout count
+    vSubs = Aig_ManVecMaxFanoutSubset( p, vSupp, nVars );
     // replace nodes by their BDD variables
     Vec_PtrForEachEntry( Aig_Obj_t *, vSubs, pNode, i )
         Vec_PtrWriteEntry( vSubs, i, pNode->pData );

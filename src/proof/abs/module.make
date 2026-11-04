@@ -1,5 +1,6 @@
 SRC +=    src/proof/abs/absDup.c \
     src/proof/abs/absGla.c \
+    src/proof/abs/absGlaReuse.c \
     src/proof/abs/absGlaOld.c \
     src/proof/abs/absIter.c \
     src/proof/abs/absOldCex.c \
@@ -13,4 +14,4 @@ SRC +=    src/proof/abs/absDup.c \
     src/proof/abs/absRpm.c \
     src/proof/abs/absRpmOld.c \
     src/proof/abs/absVta.c \
-    src/proof/abs/absUtil.c
+    src/proof/abs/absUtil.c 

@@ -130,6 +130,8 @@ extern void              Gia_ManGlaCollect( Gia_Man_t * p, Vec_Int_t * vGateClas
 extern void              Gia_ManPrintFlopClasses( Gia_Man_t * p );
 extern void              Gia_ManPrintObjClasses( Gia_Man_t * p );
 extern void              Gia_ManPrintGateClasses( Gia_Man_t * p );
+/*=== absGlaReuse.c =========================================================*/
+extern int               Gia_ManGlaReuse( Gia_Man_t * p, Abs_Par_t * pPars, int nMaxPOs, int nDecompTimeOut, int fCheck, int fVerbose );             // SAUMYA: Added declaration for Gia_ManGlaReuse
 /*=== absGla.c =========================================================*/
 extern int               Gia_ManPerformGla( Gia_Man_t * p, Abs_Par_t * pPars );
 /*=== absGlaOld.c =========================================================*/
