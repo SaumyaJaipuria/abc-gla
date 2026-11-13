@@ -64,6 +64,8 @@ void Abs_ParSetDefaults( Abs_Par_t * p )
     p->iFrame             =     -1;   // the number of frames covered 
     p->iFrameProved       =     -1;   // the number of frames proved
     p->nFramesNoChangeLim =      2;   // the number of frames without change to dump abstraction
+    p->nProbeTimeOut      =     10;   // SAUMYA: timeout for probing
+    p->fIsOrigPO          =      1;   // SAUMYA: flag to indicate if the POs are original property or decomposed sub-property
 }
 
 /**Function*************************************************************

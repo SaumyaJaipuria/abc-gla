@@ -80,6 +80,8 @@ struct Abs_Par_t_
     int            iFrameProved;       // the number of frames proved
     int            nFramesNoChange;    // the number of last frames without changes
     int            nFramesNoChangeLim; // the number of last frames without changes to dump abstraction
+    int            nProbeTimeOut;      // SAUMYA: Timeout for cold probing
+    int            fIsOrigPO;          // SAUMYA: When 1, it tells the gla that the original PO is being solved, when 0 then some sub-property is being solved ( used to tell gla when to save the state of the solver )
 };
 
 // old abstraction parameters

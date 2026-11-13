@@ -58673,7 +58673,7 @@ int Abc_CommandAbc9GlaReuse( Abc_Frame_t * pAbc, int argc, char ** argv )
     char * pLogFileName = NULL;
     Abs_ParSetDefaults( pPars );
     Extra_UtilGetoptReset();
-    while ( ( c = Extra_UtilGetopt( argc, argv, "FSCMDETRQPBALNtfardmnscbpquwvh" ) ) != EOF )
+    while ( ( c = Extra_UtilGetopt( argc, argv, "FSCMDETRQPIALNtfardmnscbpquwvh" ) ) != EOF )
     {
         switch ( c )
         {
@@ -58827,6 +58827,17 @@ int Abc_CommandAbc9GlaReuse( Abc_Frame_t * pAbc, int argc, char ** argv )
             if ( nMaxPOs < 0 )
                 goto usage;
             break;
+        case 'I':
+            if ( globalUtilOptind >= argc )
+            {
+                Abc_Print( -1, "Command line switch \"-T\" should be followed by an integer.\n" );
+                goto usage;
+            }
+            pPars->nProbeTimeOut = atoi(argv[globalUtilOptind]);
+            globalUtilOptind++;
+            if ( pPars->nProbeTimeOut < 0 )
+                goto usage;
+            break;
         case 'z':
             fCheck ^= 1;
             break;
@@ -58918,7 +58929,7 @@ int Abc_CommandAbc9GlaReuse( Abc_Frame_t * pAbc, int argc, char ** argv )
     return 0;
 
 usage:
-    Abc_Print( -2, "usage: &gla_reuse [-FSCMDETRQPBIN num] [-AL file] [-fardmnscbpquwvh]\n" );
+    Abc_Print( -2, "usage: &gla_reuse [-FSCMDETRQPIN num] [-AL file] [-fardmnscbpquwvh]\n" );
     Abc_Print( -2, "\t          fixed-time-frame gate-level proof- and cex-based abstraction\n" );
     Abc_Print( -2, "\t-F num  : the max number of timeframes to unroll [default = %d]\n", pPars->nFramesMax );
     Abc_Print( -2, "\t-S num  : the starting time frame (0=unused) [default = %d]\n", pPars->nFramesStart );
@@ -58927,12 +58938,11 @@ usage:
     Abc_Print( -2, "\t-D num  : delta value for learned clause removal [default = %d]\n", pPars->nLearnedDelta );
     Abc_Print( -2, "\t-E num  : ratio percentage for learned clause removal [default = %d]\n", pPars->nLearnedPerce );
     Abc_Print( -2, "\t-T num  : an approximate timeout (in seconds) [default = %d]\n", pPars->nTimeOut );
-    Abc_Print( -2, "\t-B num  : an approximate timeout, for complete process (in seconds) [default = %d]\n", pPars->nTimeOut );
     Abc_Print( -2, "\t-R num  : stop when abstraction size exceeds num %% (0<=num<=100) [default = %d]\n", pPars->nRatioMin );
     Abc_Print( -2, "\t-Q num  : stop when abstraction size exceeds num %% during refinement (0<=num<=100) [default = %d]\n", pPars->nRatioMin2 );
     Abc_Print( -2, "\t-P num  : maximum percentage of added objects before a restart (0<=num<=100) [default = %d]\n", pPars->nRatioMax );
     Abc_Print( -2, "\t-B num  : the number of stable frames to call prover or dump abstraction [default = %d]\n", pPars->nFramesNoChangeLim );
-    Abc_Print( -2, "\t-I num  : cold probe quantum per sub-property (in seconds) [default = %d]\n", pPars->nTimeOut );
+    Abc_Print( -2, "\t-I num  : cold probe quantum per sub-property (in seconds) [default = %d]\n", pPars->nProbeTimeOut );
     Abc_Print( -2, "\t-N num  : number of sub-properties to decompose the property into [default = %d]\n", nMaxPOs );
     Abc_Print( -2, "\t-A file : file name for dumping abstrated model (&gla -d) or abstraction map (&gla -m)\n" );
     Abc_Print( -2, "\t-L file : the log file name [default = %s]\n", pLogFileName ? pLogFileName : "no logging" );

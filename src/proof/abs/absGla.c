@@ -461,7 +461,7 @@ void Ga2_ManStop( Ga2_Man_t * p )
 {
     Vec_IntFreeP( &p->pGia->vMapping );
     Gia_ManSetPhase( p->pGia );
-    if ( p->pPars->fVerbose )
+    if ( p->pPars->fVerbose && p->pSat )        // SAUMYA: Guarding against p->pSat being NULL
         Abc_Print( 1, "SAT solver:  Var = %d  Cla = %d  Conf = %d  Lrn = %d  Reduce = %d  Cex = %d  ObjsAdded = %d\n", 
             sat_solver2_nvars(p->pSat), sat_solver2_nclauses(p->pSat), 
             sat_solver2_nconflicts(p->pSat), sat_solver2_nlearnts(p->pSat), 
@@ -1290,12 +1290,12 @@ Vec_Int_t * Ga2_ManRefine( Ga2_Man_t * p )
         Gia_ManForEachObjVec( p->vValues, p->pGia, pObj, i )
         {
             if ( !i ) continue;
-            if ( Ga2_ObjIsAbs(p, pObj) )
+            if ( Ga2_ObjIsAbs(p, pObj) )        // The object has an abstraction ID and a CNF representation. It is already abstracted.
                 continue;
             assert( pObj->fPhase );
-            assert( Ga2_ObjIsLeaf(p, pObj) );
+            assert( Ga2_ObjIsLeaf(p, pObj) );   // The object is a leaf in the abstraction hierarchy. It is not abstracted yet, but it is a candidate for abstraction, a PPi / PI
             assert( Gia_ObjIsAnd(pObj) || Gia_ObjIsCi(pObj) );
-            if ( Gia_ObjIsPi(p->pGia, pObj) )
+            if ( Gia_ObjIsPi(p->pGia, pObj) )   // PIs are not added to the abstraction, only PPIs are. The abstraction is built on top of the existing PIs.
                 continue;
             Vec_IntPush( vVec, Gia_ObjId(p->pGia, pObj) );
         }

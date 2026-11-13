@@ -215,6 +215,7 @@ void Sat_Solver2PrintStats( FILE * pFile, sat_solver2 * s )
 {
     printf( "starts        : %10d\n", (int)s->stats.starts );
     printf( "conflicts     : %10d\n", (int)s->stats.conflicts );
+    printf( "learned       : %10d\n", (int)s->stats.learnts );
     printf( "decisions     : %10d\n", (int)s->stats.decisions );
     printf( "propagations  : %10d\n", (int)s->stats.propagations );
 //    printf( "inspects      : %10d\n", (int)s->stats.inspects );
