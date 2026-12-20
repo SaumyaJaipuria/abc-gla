@@ -364,9 +364,9 @@ Aig_Man_t * Aig_ManSplit( Aig_Man_t * p, int nVars, int fVerbose )
     dd    = Aig_ManBuildPoBdd( p, &bFunc ); // bFunc is referenced
     if ( fVerbose )
         printf( "Support =%5d.  BDD size =%6d.  ", Vec_PtrSize(vSupp), Cudd_DagSize(bFunc) );
-    //vSubs = Aig_ManVecRandSubset( vSupp, nVars );
+    vSubs = Aig_ManVecRandSubset( vSupp, nVars );
     // SAUMYA: Select the top nVars inputs with the maximum fanout count
-    vSubs = Aig_ManVecMaxFanoutSubset( p, vSupp, nVars );
+    // vSubs = Aig_ManVecMaxFanoutSubset( p, vSupp, nVars );
     // replace nodes by their BDD variables
     Vec_PtrForEachEntry( Aig_Obj_t *, vSubs, pNode, i )
         Vec_PtrWriteEntry( vSubs, i, pNode->pData );

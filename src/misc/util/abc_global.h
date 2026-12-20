@@ -379,7 +379,7 @@ static inline abctime Abc_Clock()
 #endif
 #if (defined(LIN) || defined(LIN64)) && !APPLE_MACH && !defined(__MINGW32__) && !defined(__wasm)
     struct timespec ts;
-    if ( clock_gettime(CLOCK_MONOTONIC, &ts) < 0 ) 
+    if ( clock_gettime(CLOCK_MONOTONIC, &ts) < 0 ) // If clock_gettime fails, return -1, casted to abctime, to indicate an error
         return (abctime)-1;
     abctime res = ((abctime) ts.tv_sec) * CLOCKS_PER_SEC;
     res += (((abctime) ts.tv_nsec) * CLOCKS_PER_SEC) / 1000000000;

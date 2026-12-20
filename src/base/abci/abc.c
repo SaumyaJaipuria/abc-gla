@@ -58673,7 +58673,7 @@ int Abc_CommandAbc9GlaReuse( Abc_Frame_t * pAbc, int argc, char ** argv )
     char * pLogFileName = NULL;
     Abs_ParSetDefaults( pPars );
     Extra_UtilGetoptReset();
-    while ( ( c = Extra_UtilGetopt( argc, argv, "FSCMDETRQPIALNtfardmnscbpquwvh" ) ) != EOF )
+    while ( ( c = Extra_UtilGetopt( argc, argv, "FSCMDETRQPIALNtfardmnscbpquwvxyzeh" ) ) != EOF )
     {
         switch ( c )
         {
@@ -58886,6 +58886,15 @@ int Abc_CommandAbc9GlaReuse( Abc_Frame_t * pAbc, int argc, char ** argv )
         case 'w':
             pPars->fVeryVerbose ^= 1;
             break;
+        case 'x':
+            pPars->fFrameBudget ^= 1;
+            break;
+        case 'y':
+            pPars->fConfBudget ^= 1;
+            break;
+        case 'e':
+            pPars->fWithoutReuse ^= 1;
+            break;
         case 'h':
             goto usage;
         default:
@@ -58920,16 +58929,23 @@ int Abc_CommandAbc9GlaReuse( Abc_Frame_t * pAbc, int argc, char ** argv )
     }
     Abc_Print( 1, "The network has one property. Starting gla with reuse.\n" );
 
+    if ( pPars->fWithoutReuse )
+    {
+        Abc_Print( 1, "The reuse of abstraction and constraints is disabled. Starting gla without reuse.\n" );
+        Gia_ManGlaWithoutReuseMulti( pAbc->pGia, pPars, nMaxPOs, nDecompTimeOut, fCheck, pPars->fVerbose );
+        return 0;
+    }
+
     pAbc->Status = Gia_ManGlaReuse( pAbc->pGia, pPars, nMaxPOs, nDecompTimeOut, fCheck, pPars->fVerbose );
-    // pAbc->nFrames = pPars->iFrame;
-    // Abc_FrameReplaceCex( pAbc, &pAbc->pGia->pCexSeq );
-    // if ( pLogFileName )
-    //     Abc_NtkWriteLogFile( pLogFileName, pAbc->pCex, pAbc->Status, pAbc->nFrames, "&gla_reuse" );
+    pAbc->nFrames = pPars->iFrame;
+    Abc_FrameReplaceCex( pAbc, &pAbc->pGia->pCexSeq );
+    if ( pLogFileName )
+        Abc_NtkWriteLogFile( pLogFileName, pAbc->pCex, pAbc->Status, pAbc->nFrames, "&gla_reuse" );
 
     return 0;
 
 usage:
-    Abc_Print( -2, "usage: &gla_reuse [-FSCMDETRQPIN num] [-AL file] [-fardmnscbpquwvh]\n" );
+    Abc_Print( -2, "usage: &gla_reuse [-FSCMDETRQPIN num] [-AL file] [-fardmnscbpquwvhxyz]\n" );
     Abc_Print( -2, "\t          fixed-time-frame gate-level proof- and cex-based abstraction\n" );
     Abc_Print( -2, "\t-F num  : the max number of timeframes to unroll [default = %d]\n", pPars->nFramesMax );
     Abc_Print( -2, "\t-S num  : the starting time frame (0=unused) [default = %d]\n", pPars->nFramesStart );
@@ -58960,6 +58976,9 @@ usage:
     Abc_Print( -2, "\t-u      : toggle enabling simplifation before calling the prover [default = %s]\n", pPars->fSimpProver? "yes": "no" );
     Abc_Print( -2, "\t-v      : toggle printing verbose information [default = %s]\n", pPars->fVerbose? "yes": "no" );
     Abc_Print( -2, "\t-w      : toggle printing more verbose information [default = %s]\n", pPars->fVeryVerbose? "yes": "no" );
+    Abc_Print( -2, "\t-x      : toggle to use frame time as termination creiteria [default = %s]\n", pPars->fFrameBudget? "yes": "no" );
+    Abc_Print( -2, "\t-y      : toggle to use conflict budget as termination criteria [default = %s]\n", pPars->fConfBudget? "yes": "no" );
+    Abc_Print( -2, "\t-e      : toggle to switch off abstraction reuse and constraint sharing [default = %s]\n", pPars->fConfBudget? "yes": "no" );
     Abc_Print( -2, "\t-h      : print the command usage\n");
     return 1;
 }

@@ -119,7 +119,16 @@ void        Abc_FrameSetManNpn( void * pMan )                { s_GlobalFrame->pM
 void        Abc_FrameSetManSdm( void * pMan )                { s_GlobalFrame->pManSdm = pMan; }
 void        Abc_FrameSetManLms( void * pMan )                { s_GlobalFrame->pManLms = pMan; }
 void        Abc_FrameSetManBest( void * pMan )               { s_GlobalFrame->pManBest = pMan; }
-void        Abc_FrameSetInv( Vec_Int_t * vInv )              { Vec_IntFreeP(&s_GlobalFrame->pAbcWlcInv); s_GlobalFrame->pAbcWlcInv = vInv; }
+void        Abc_FrameSetInv( Vec_Int_t * vInv )              // To handle the segmentation fault
+{ 
+    if ( s_GlobalFrame == NULL)
+    {
+        Vec_IntFreeP(&vInv);
+        return;
+    }    
+    Vec_IntFreeP(&s_GlobalFrame->pAbcWlcInv);
+    s_GlobalFrame->pAbcWlcInv = vInv; 
+}
 void        Abc_FrameSetJsonStrs( Abc_Nam_t * pStrs )        { Abc_NamDeref( s_GlobalFrame->pJsonStrs ); s_GlobalFrame->pJsonStrs = pStrs; }
 void        Abc_FrameSetJsonObjs( Vec_Wec_t * vObjs )        { Vec_WecFreeP(&s_GlobalFrame->vJsonObjs ); s_GlobalFrame->vJsonObjs = vObjs; }
 void        Abc_FrameSetSignalNames( Vec_Ptr_t * vNames )    { if ( s_GlobalFrame->vSignalNames ) Vec_PtrFreeFree( s_GlobalFrame->vSignalNames ); s_GlobalFrame->vSignalNames = vNames; }

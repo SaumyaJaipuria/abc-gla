@@ -82,6 +82,10 @@ struct Abs_Par_t_
     int            nFramesNoChangeLim; // the number of last frames without changes to dump abstraction
     int            nProbeTimeOut;      // SAUMYA: Timeout for cold probing
     int            fIsOrigPO;          // SAUMYA: When 1, it tells the gla that the original PO is being solved, when 0 then some sub-property is being solved ( used to tell gla when to save the state of the solver )
+    int            fFrameBudget;       // SAUMYA: When 1, frame budget is used for terminating gla
+    int            fConfBudget;        // SAUMYA: When 1, conflict budget is used for terminating gla 
+    int            fWithoutReuse;      // SAUMYA: When 1, gla is run without reuse of flops among properties
+    int            fAllowSwitch;       // SAUMYA: When set to 1, it allows original property to switch to sub-properties
 };
 
 // old abstraction parameters
@@ -134,6 +138,7 @@ extern void              Gia_ManPrintObjClasses( Gia_Man_t * p );
 extern void              Gia_ManPrintGateClasses( Gia_Man_t * p );
 /*=== absGlaReuse.c =========================================================*/
 extern int               Gia_ManGlaReuse( Gia_Man_t * p, Abs_Par_t * pPars, int nMaxPOs, int nDecompTimeOut, int fCheck, int fVerbose );             // SAUMYA: Added declaration for Gia_ManGlaReuse
+extern int               Gia_ManGlaWithoutReuseMulti( Gia_Man_t * p, Abs_Par_t * pPars, int nMaxPOs, int nDecompTimeOut, int fCheck, int fVerbose );
 /*=== absGla.c =========================================================*/
 extern int               Gia_ManPerformGla( Gia_Man_t * p, Abs_Par_t * pPars );
 /*=== absGlaOld.c =========================================================*/

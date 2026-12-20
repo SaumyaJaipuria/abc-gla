@@ -66,6 +66,10 @@ void Abs_ParSetDefaults( Abs_Par_t * p )
     p->nFramesNoChangeLim =      2;   // the number of frames without change to dump abstraction
     p->nProbeTimeOut      =     10;   // SAUMYA: timeout for probing
     p->fIsOrigPO          =      1;   // SAUMYA: flag to indicate if the POs are original property or decomposed sub-property
+    p->fFrameBudget       =      0;   // SAUMYA: flag to indicate if the frame budget is to be used
+    p->fConfBudget        =      0;   // SAUMYA: flag to indicate if the conflict budget is to be used
+    p->fWithoutReuse      =      0;   // SAUMYA: flag to indicate if reuse of abstract model and constraints is allowed ot now
+    p->fAllowSwitch       =      1;
 }
 
 /**Function*************************************************************
